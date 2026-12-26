@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
   Box,
   Chip,
@@ -6,6 +6,8 @@ import {
   List,
   ListItemButton,
   ListItemText,
+  MenuItem,
+  TextField,
   ToggleButton,
   ToggleButtonGroup,
   Typography,
@@ -24,12 +26,18 @@ interface Props {
 
 export default function FixtureList({ fixtures, selectedId, onSelect }: Props) {
   const [status, setStatus] = useState<StatusFilter>('todo');
+  const [sport, setSport] = useState('all');
+  const [search, setSearch] = useState('');
 
+  const sports = useMemo(() => [...new Set(fixtures.map((f) => f.sport))].sort(), [fixtures]);
   const totalBets = fixtures.reduce((n, f) => n + f.bets, 0);
   const openBets = fixtures.reduce((n, f) => n + f.openBets, 0);
 
-  const visible = fixtures.filter((f) =>
-    status === 'all' ? true : status === 'todo' ? f.openBets > 0 : f.openBets === 0,
+  const visible = fixtures.filter(
+    (f) =>
+      (status === 'all' || (status === 'todo' ? f.openBets > 0 : f.openBets === 0)) &&
+      (sport === 'all' || f.sport === sport) &&
+      f.label.toLowerCase().includes(search.trim().toLowerCase()),
   );
 
   return (
@@ -56,6 +64,23 @@ export default function FixtureList({ fixtures, selectedId, onSelect }: Props) {
           <ToggleButton value="done">Done</ToggleButton>
           <ToggleButton value="all">All</ToggleButton>
         </ToggleButtonGroup>
+        <Box sx={{ display: 'flex', gap: 1 }}>
+          <TextField
+            size="small"
+            placeholder="Search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            sx={{ flex: 1 }}
+          />
+          <TextField select size="small" value={sport} onChange={(e) => setSport(e.target.value)} sx={{ width: 140 }}>
+            <MenuItem value="all">All sports</MenuItem>
+            {sports.map((s) => (
+              <MenuItem key={s} value={s}>
+                {s}
+              </MenuItem>
+            ))}
+          </TextField>
+        </Box>
       </Box>
 
       <List dense sx={{ overflowY: 'auto', flex: 1 }}>
