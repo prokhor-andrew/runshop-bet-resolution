@@ -30,7 +30,7 @@ export default function ResolvePage() {
     // jump to the next fixture that still has open bets
     const list = fixtures.data ?? [];
     const idx = list.findIndex((f) => f.id === resolved.id);
-    const next = list.slice(idx + 1).find((f) => f.openBets > 0);
+    const next = [...list.slice(idx + 1), ...list.slice(0, idx)].find((f) => f.openBets > 0);
     if (next) select(next.id);
   };
 
