@@ -29,6 +29,8 @@ export class MissingResultError extends Error {
 
 export class InvalidResultError extends Error {}
 
+// each-way terms, fixed for now (see README)
+export const EACH_WAY_FRACTION = 1 / 4;
 export const DEFAULT_PLACES_PAID = 3;
 
 const runsKey = (innings: number, over: number) => `runs_${innings}_${over}`;
@@ -189,7 +191,7 @@ export function profit(
   if (sel.marketId === Market.EachWay) {
     const half = bet.stake / 2;
     const winPart = num(result, 'position') === 1 ? half * (bet.price - 1) : -half;
-    const placePart = outcome === 'won' ? half * (bet.price - 1) : -half;
+    const placePart = outcome === 'won' ? half * (bet.price - 1) * EACH_WAY_FRACTION : -half;
     return round(winPart + placePart);
   }
   return round(outcome === 'won' ? bet.stake * (bet.price - 1) : -bet.stake);
