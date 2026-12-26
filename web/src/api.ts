@@ -36,7 +36,7 @@ export interface Preview {
   errors: string[];
 }
 
-export interface FixtureDetail extends Preview {
+export interface FixtureDetail extends Omit<Preview, 'result'> {
   id: number;
   label: string;
   kind: 'individual' | 'participant';
@@ -74,8 +74,13 @@ export interface TraderPnl {
 }
 
 export class ApiError extends Error {
-  constructor(message: string, public status: number, public body: unknown) {
+  status: number;
+  body: unknown;
+
+  constructor(message: string, status: number, body: unknown) {
     super(message);
+    this.status = status;
+    this.body = body;
   }
 }
 

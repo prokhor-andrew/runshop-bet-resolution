@@ -21,7 +21,7 @@ export default function App() {
           <Typography variant="h6" component="div" sx={{ fontWeight: 600 }}>
             Runshop
           </Typography>
-          <Tabs value={current} textColor="inherit" TabIndicatorProps={{ sx: { bgcolor: 'common.white' } }}>
+          <Tabs value={current} textColor="inherit" slotProps={{ indicator: { sx: { bgcolor: 'common.white' } } }}>
             {tabs.map((t) => (
               <Tab key={t.path} value={t.path} label={t.label} component={Link} to={t.path} />
             ))}
