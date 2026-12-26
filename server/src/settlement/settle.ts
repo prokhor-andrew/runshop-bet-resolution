@@ -80,6 +80,19 @@ export function fieldsFor(fixture: FixtureInfo, marketIds: number[]): Field[] {
       case Market.TotalCorners:
         add({ key: 'corners', label: 'Total corners', type: 'number', min: 0 });
         break;
+      case Market.FirstTeamToScore:
+        score();
+        add({
+          key: 'firstToScore',
+          label: 'First to score',
+          type: 'choice',
+          options: [
+            { value: 'Home', label: home },
+            { value: 'Away', label: away },
+            { value: 'None', label: 'No goals' },
+          ],
+        });
+        break;
       default: {
         const runs = runsMarkets[id];
         if (!runs) throw new Error(`don't know how to settle market ${id}`);
@@ -151,6 +164,13 @@ function won(fixture: FixtureInfo, sel: SelectionInfo, result: FixtureResult): b
       return line(sel, num(result, 'cards'));
     case Market.TotalCorners:
       return line(sel, num(result, 'corners'));
+    case Market.FirstTeamToScore: {
+      const goals = num(result, 'homeScore') + num(result, 'awayScore');
+      // a 0-0 doesn't need the extra input
+      const first = goals === 0 ? 'None' : str(result, 'firstToScore');
+      if (goals > 0 && first === 'None') throw new InvalidResultError('goals were scored, pick who scored first');
+      return first === 'None' ? sel.selection === 'Draw' : first === sel.selection;
+    }
     default: {
       const runs = runsMarkets[sel.marketId];
       if (!runs) throw new Error(`don't know how to settle market ${sel.marketId}`);
@@ -158,3 +178,20 @@ function won(fixture: FixtureInfo, sel: SelectionInfo, result: FixtureResult): b
     }
   }
 }
+
+export function profit(
+  bet: { stake: number; price: number },
+  sel: SelectionInfo,
+  result: FixtureResult,
+  outcome: Outcome,
+): number {
+  if (sel.marketId === Market.EachWay) {
+    const half = bet.stake / 2;
+    const winPart = num(result, 'position') === 1 ? half * (bet.price - 1) : -half;
+    const placePart = outcome === 'won' ? half * (bet.price - 1) : -half;
+    return round(winPart + placePart);
+  }
+  return round(outcome === 'won' ? bet.stake * (bet.price - 1) : -bet.stake);
+}
+
+const round = (n: number) => Math.round(n * 100) / 100;
