@@ -130,9 +130,9 @@ export function createRepo(db: DB) {
       }
       return db
         .prepare(
-          `SELECT b.id, b.placed_at, b.stake, b.price, b.status, b.pnl, b.resolved_at,
-                  t.id AS trader_id, t.name AS trader, s.fixture_id, m.name AS market,
-                  s.selection, s.value
+          `SELECT b.id, b.placed_at AS placedAt, b.stake, b.price, b.status, b.pnl,
+                  b.resolved_at AS resolvedAt, t.id AS traderId, t.name AS trader,
+                  s.fixture_id AS fixtureId, m.name AS market, s.selection, s.value
              FROM bets b
              JOIN traders t ON t.id = b.trader_id
              JOIN selections s ON s.id = b.selection_id
@@ -152,12 +152,12 @@ export function createRepo(db: DB) {
       // ordered by when the bet was placed so the client can build a running total
       return db
         .prepare(
-          `SELECT b.trader_id, b.placed_at, b.stake, b.pnl
+          `SELECT b.trader_id, b.placed_at, b.stake, b.pnl, b.status
              FROM bets b
             WHERE b.status != 'open'
             ORDER BY b.placed_at, b.id`,
         )
-        .all() as { trader_id: string; placed_at: string; stake: number; pnl: number }[];
+        .all() as { trader_id: string; placed_at: string; stake: number; pnl: number; status: string }[];
     },
   };
 }
