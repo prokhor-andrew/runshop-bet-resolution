@@ -139,7 +139,8 @@ function footballWinner(result: FixtureResult) {
 function placed(result: FixtureResult) {
   const position = num(result, 'position');
   if (position < 1) throw new InvalidResultError('position starts at 1');
-  return position <= (result.placesPaid === undefined || result.placesPaid === '' ? DEFAULT_PLACES_PAID : num(result, 'placesPaid'));
+  const places = result.placesPaid == null || result.placesPaid === '' ? DEFAULT_PLACES_PAID : num(result, 'placesPaid');
+  return position <= places;
 }
 
 export function settle(fixture: FixtureInfo, sel: SelectionInfo, result: FixtureResult): Outcome {
