@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Alert, Box, Button, Chip, Divider, Stack, Typography } from '@mui/material';
 import { api, type FixtureDetail, type FixtureResult } from '../api';
@@ -61,6 +61,15 @@ export default function FixturePanel({ fixture, onResolved }: Props) {
   const pnl = current.selections.reduce((sum, s) => sum + (s.pnl ?? 0), 0);
   const resolved = !!fixture.resolvedAt;
 
+  // ctrl/cmd + enter settles from anywhere in the form
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Enter' && (e.metaKey || e.ctrlKey) && ready && !resolve.isPending) resolve.mutate();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [ready, resolve]);
+
   return (
     <Stack spacing={2} sx={{ p: 3 }}>
       <Box>
@@ -116,6 +125,9 @@ export default function FixturePanel({ fixture, onResolved }: Props) {
           {resolved ? 'Update result' : `Settle ${totalBets} bets`}
         </Button>
       </Stack>
+      <Typography variant="caption" color="text.secondary" sx={{ textAlign: 'right' }}>
+        Ctrl + Enter to settle
+      </Typography>
     </Stack>
   );
 }

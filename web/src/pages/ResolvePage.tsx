@@ -26,6 +26,12 @@ export default function ResolvePage() {
     const bets = resolved.selections.reduce((n, s) => n + s.bets, 0);
     const pnl = resolved.selections.reduce((sum, s) => sum + (s.pnl ?? 0), 0);
     setToast(`${resolved.label}: ${bets} bets settled (${signedMoney(pnl)})`);
+
+    // jump to the next fixture that still has open bets
+    const list = fixtures.data ?? [];
+    const idx = list.findIndex((f) => f.id === resolved.id);
+    const next = list.slice(idx + 1).find((f) => f.openBets > 0);
+    if (next) select(next.id);
   };
 
   return (
