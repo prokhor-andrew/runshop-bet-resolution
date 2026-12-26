@@ -106,7 +106,13 @@ export function createResolution(db: DB, repo: Repo) {
     return detail(fixtureId);
   }
 
-  return { detail, preview, resolve };
+  function reopen(fixtureId: number) {
+    load(fixtureId);
+    transaction(db, () => repo.clearResult(fixtureId));
+    return detail(fixtureId);
+  }
+
+  return { detail, preview, resolve, reopen };
 }
 
 function pick(input: FixtureResult, keys: string[]): FixtureResult {
