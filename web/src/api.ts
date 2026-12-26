@@ -41,6 +41,8 @@ export interface FixtureDetail extends Omit<Preview, 'result'> {
   label: string;
   kind: 'individual' | 'participant';
   sport: string;
+  home: string | null;
+  away: string | null;
   startsAt: string;
   fields: Field[];
   result: FixtureResult | null;

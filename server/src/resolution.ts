@@ -43,6 +43,8 @@ export function createResolution(db: DB, repo: Repo) {
       label: fixtureLabel(fixture),
       kind: fixture.kind,
       sport: sportName(fixture.sport_id),
+      home: fixture.home,
+      away: fixture.away,
       startsAt: fixture.starts_at,
       fields,
       result: saved?.result ?? null,
