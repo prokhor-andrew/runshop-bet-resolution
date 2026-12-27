@@ -32,7 +32,7 @@ export default function ResultForm({ fields, values, missing = [], onChange, aut
             onChange={(e) => set(field.key, e.target.value === '' ? undefined : Number(e.target.value))}
             onFocus={(e) => e.target.select()}
             slotProps={{ htmlInput: { min: field.min, 'aria-label': field.label } }}
-            sx={{ width: 180 }}
+            sx={{ width: 260 }}
           />
         ) : (
           <Box key={field.key}>
