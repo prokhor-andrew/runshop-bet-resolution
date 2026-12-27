@@ -62,7 +62,7 @@ export function fieldsFor(fixture: FixtureInfo, marketIds: number[]): Field[] {
         } else {
           add({
             key: 'winner',
-            label: 'Result',
+            label: 'Winner',
             type: 'choice',
             options: [
               { value: 'Home', label: home },
