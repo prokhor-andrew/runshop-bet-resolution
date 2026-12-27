@@ -100,7 +100,7 @@ export function fieldsFor(fixture: FixtureInfo, marketIds: number[]): Field[] {
         if (!runs) throw new Error(`don't know how to settle market ${id}`);
         add({
           key: runsKey(runs.innings, runs.over),
-          label: `${ordinal(runs.innings)} inns runs after ${runs.over} ov`,
+          label: `${ordinal(runs.innings)} innings runs after ${runs.over} overs`,
           type: 'number',
           min: 0,
         });
