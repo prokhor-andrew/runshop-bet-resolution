@@ -5,6 +5,9 @@ import { LineChart } from '@mui/x-charts/LineChart';
 import { api, type TraderPnl } from '../api';
 import { money, signedMoney } from '../format';
 
+// fixed colour per trader so lines don't swap colours as more traders get settled bets
+const colors = ['#1b3a5c', '#e07a1f', '#2e7d32', '#c62828', '#7b1fa2', '#00838f', '#f9a825', '#6d4c41'];
+
 const compact = new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP', notation: 'compact' });
 
 function toDataset(traders: TraderPnl[]) {
@@ -61,6 +64,7 @@ export default function TradersPage() {
             series={active.map((t) => ({
               dataKey: t.id,
               label: t.name,
+              color: colors[data.indexOf(t) % colors.length],
               showMark: false,
               curve: 'stepAfter' as const,
               valueFormatter: (v: number | null) => signedMoney(v),
