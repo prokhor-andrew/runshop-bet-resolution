@@ -1,10 +1,31 @@
+import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Alert, Box, Paper, Table, TableBody, TableCell, TableHead, TableRow } from '@mui/material';
-import { api } from '../api';
+import { Alert, Box, Paper, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material';
+import { LineChart } from '@mui/x-charts/LineChart';
+import { api, type TraderPnl } from '../api';
 import { money, signedMoney } from '../format';
+
+function toDataset(traders: TraderPnl[]) {
+  const times = [...new Set(traders.flatMap((t) => t.series.map((p) => p.at)))].sort();
+  const cursors = traders.map(() => 0);
+  const running = traders.map(() => 0);
+
+  return times.map((at) => {
+    const row: Record<string, number | Date> = { at: new Date(at) };
+    traders.forEach((t, i) => {
+      while (cursors[i] < t.series.length && t.series[cursors[i]].at <= at) {
+        running[i] = t.series[cursors[i]].pnl;
+        cursors[i]++;
+      }
+      row[t.id] = running[i];
+    });
+    return row;
+  });
+}
 
 export default function TradersPage() {
   const { data, error } = useQuery({ queryKey: ['pnl'], queryFn: api.pnl });
+  const dataset = useMemo(() => toDataset(data ?? []), [data]);
 
   if (error) return <Alert severity="error">{error.message}</Alert>;
   if (!data) return null;
@@ -13,6 +34,38 @@ export default function TradersPage() {
 
   return (
     <Box sx={{ display: 'grid', gap: 2 }}>
+      <Paper sx={{ p: 2 }}>
+        <Typography variant="subtitle1" gutterBottom>
+          Cumulative P&amp;L by trader
+        </Typography>
+        {dataset.length === 0 ? (
+          <Typography color="text.secondary" sx={{ py: 6, textAlign: 'center' }}>
+            Nothing settled yet. Resolve some fixtures first.
+          </Typography>
+        ) : (
+          <LineChart
+            height={360}
+            dataset={dataset}
+            xAxis={[
+              {
+                dataKey: 'at',
+                scaleType: 'time',
+                valueFormatter: (d: Date) =>
+                  d.toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }),
+              },
+            ]}
+            yAxis={[{ valueFormatter: (v: number) => money(v) }]}
+            series={data.map((t) => ({
+              dataKey: t.id,
+              label: t.name,
+              showMark: false,
+              curve: 'stepAfter' as const,
+              valueFormatter: (v: number | null) => signedMoney(v),
+            }))}
+          />
+        )}
+      </Paper>
+
       <Paper>
         <Table size="small">
           <TableHead>
