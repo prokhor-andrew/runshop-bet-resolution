@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Alert, Box, Chip, Paper, ToggleButton, ToggleButtonGroup } from '@mui/material';
+import { Alert, Box, Chip, Link, Paper, ToggleButton, ToggleButtonGroup } from '@mui/material';
 import { DataGrid, type GridColDef } from '@mui/x-data-grid';
-import { Link } from 'react-router-dom';
+import { Link as RouterLink } from 'react-router-dom';
 import { api, type Bet } from '../api';
 import { dateTime, money, signedMoney } from '../format';
 
@@ -26,14 +26,18 @@ export default function BetsPage() {
       flex: 1,
       minWidth: 220,
       valueGetter: (v: number) => labels.get(v) ?? v,
-      renderCell: ({ row, value }) => <Link to={`/resolve/${row.fixtureId}`}>{value}</Link>,
+      renderCell: ({ row, value }) => (
+        <Link component={RouterLink} to={`/resolve/${row.fixtureId}`} underline="hover">
+          {value}
+        </Link>
+      ),
     },
     { field: 'market', headerName: 'Market', width: 220 },
     {
       field: 'selection',
       headerName: 'Selection',
       width: 130,
-      valueGetter: (v: string, row) => (row.value ? `${v} ${row.value}` : v),
+      valueGetter: (v: string, row) => (row.market === 'Correct score' ? row.value : row.value ? `${v} ${row.value}` : v),
     },
     { field: 'stake', headerName: 'Stake', type: 'number', width: 90, valueFormatter: (v: number) => money(v) },
     { field: 'price', headerName: 'Price', type: 'number', width: 80 },
