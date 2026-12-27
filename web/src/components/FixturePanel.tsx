@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery } from '@tanstack/react-query';
 import { Alert, Box, Button, Chip, Divider, Stack, Typography } from '@mui/material';
 import { api, type FixtureDetail, type FixtureResult } from '../api';
 import { dateTime, signedMoney } from '../format';
 import { useDebounced } from '../useDebounced';
+import { useSettledRefresh } from '../useSettledRefresh';
 import ResultForm from './ResultForm';
 import SelectionsTable from './SelectionsTable';
 
@@ -22,7 +23,6 @@ function initialValues(fixture: FixtureDetail): FixtureResult {
 }
 
 export default function FixturePanel({ fixture, onResolved }: Props) {
-  const queryClient = useQueryClient();
   const [values, setValues] = useState(() => initialValues(fixture));
   const [touched, setTouched] = useState(false);
   const debounced = useDebounced(values);
@@ -33,12 +33,7 @@ export default function FixturePanel({ fixture, onResolved }: Props) {
     placeholderData: keepPreviousData,
   });
 
-  const refresh = (updated: FixtureDetail) => {
-    queryClient.setQueryData(['fixture', updated.id], updated);
-    queryClient.invalidateQueries({ queryKey: ['fixtures'] });
-    queryClient.invalidateQueries({ queryKey: ['bets'] });
-    queryClient.invalidateQueries({ queryKey: ['pnl'] });
-  };
+  const refresh = useSettledRefresh();
 
   const resolve = useMutation({
     mutationFn: () => api.resolve(fixture.id, values),

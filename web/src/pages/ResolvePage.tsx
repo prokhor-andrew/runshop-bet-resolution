@@ -1,4 +1,4 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { Alert, Box, Button, CircularProgress, Paper, Snackbar, Typography } from '@mui/material';
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -6,12 +6,13 @@ import { api, type FixtureDetail } from '../api';
 import FixtureList from '../components/FixtureList';
 import FixturePanel from '../components/FixturePanel';
 import { signedMoney } from '../format';
+import { useSettledRefresh } from '../useSettledRefresh';
 
 export default function ResolvePage() {
   const params = useParams();
   const navigate = useNavigate();
   const selectedId = params.fixtureId ? Number(params.fixtureId) : undefined;
-  const queryClient = useQueryClient();
+  const refresh = useSettledRefresh();
   const [toast, setToast] = useState<{ message: string; fixtureId: number } | null>(null);
 
   const fixtures = useQuery({ queryKey: ['fixtures'], queryFn: api.fixtures });
@@ -39,10 +40,7 @@ export default function ResolvePage() {
   const undo = async () => {
     if (!toast) return;
     const reopened = await api.reopen(toast.fixtureId);
-    queryClient.setQueryData(['fixture', reopened.id], reopened);
-    queryClient.invalidateQueries({ queryKey: ['fixtures'] });
-    queryClient.invalidateQueries({ queryKey: ['bets'] });
-    queryClient.invalidateQueries({ queryKey: ['pnl'] });
+    refresh(reopened);
     setToast(null);
     select(reopened.id);
   };
