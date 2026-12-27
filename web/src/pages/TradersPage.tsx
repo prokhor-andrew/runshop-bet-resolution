@@ -5,6 +5,8 @@ import { LineChart } from '@mui/x-charts/LineChart';
 import { api, type TraderPnl } from '../api';
 import { money, signedMoney } from '../format';
 
+const compact = new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP', notation: 'compact' });
+
 function toDataset(traders: TraderPnl[]) {
   const times = [...new Set(traders.flatMap((t) => t.series.map((p) => p.at)))].sort();
   const cursors = traders.map(() => 0);
@@ -25,7 +27,8 @@ function toDataset(traders: TraderPnl[]) {
 
 export default function TradersPage() {
   const { data, error } = useQuery({ queryKey: ['pnl'], queryFn: api.pnl });
-  const dataset = useMemo(() => toDataset(data ?? []), [data]);
+  const active = useMemo(() => (data ?? []).filter((t) => t.bets > 0), [data]);
+  const dataset = useMemo(() => toDataset(active), [active]);
 
   if (error) return <Alert severity="error">{error.message}</Alert>;
   if (!data) return null;
@@ -54,8 +57,8 @@ export default function TradersPage() {
                   d.toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }),
               },
             ]}
-            yAxis={[{ valueFormatter: (v: number) => money(v) }]}
-            series={data.map((t) => ({
+            yAxis={[{ width: 60, valueFormatter: (v: number) => compact.format(v) }]}
+            series={active.map((t) => ({
               dataKey: t.id,
               label: t.name,
               showMark: false,
