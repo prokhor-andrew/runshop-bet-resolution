@@ -1,5 +1,5 @@
-import { useQuery } from '@tanstack/react-query';
-import { Alert, Box, CircularProgress, Paper, Snackbar, Typography } from '@mui/material';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { Alert, Box, Button, CircularProgress, Paper, Snackbar, Typography } from '@mui/material';
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { api, type FixtureDetail } from '../api';
@@ -11,7 +11,8 @@ export default function ResolvePage() {
   const params = useParams();
   const navigate = useNavigate();
   const selectedId = params.fixtureId ? Number(params.fixtureId) : undefined;
-  const [toast, setToast] = useState<string | null>(null);
+  const queryClient = useQueryClient();
+  const [toast, setToast] = useState<{ message: string; fixtureId: number } | null>(null);
 
   const fixtures = useQuery({ queryKey: ['fixtures'], queryFn: api.fixtures });
   const fixture = useQuery({
@@ -25,13 +26,25 @@ export default function ResolvePage() {
   const onResolved = (resolved: FixtureDetail) => {
     const bets = resolved.selections.reduce((n, s) => n + s.bets, 0);
     const pnl = resolved.selections.reduce((sum, s) => sum + (s.pnl ?? 0), 0);
-    setToast(`${resolved.label}: ${bets} bets settled (${signedMoney(pnl)})`);
+    setToast({ message: `${resolved.label}: ${bets} bets settled (${signedMoney(pnl)})`, fixtureId: resolved.id });
 
     // jump to the next fixture that still has open bets
     const list = fixtures.data ?? [];
     const idx = list.findIndex((f) => f.id === resolved.id);
     const next = [...list.slice(idx + 1), ...list.slice(0, idx)].find((f) => f.openBets > 0);
     if (next) select(next.id);
+  };
+
+  // undo = reopen the fixture and go back to it, the form keeps the result that was entered
+  const undo = async () => {
+    if (!toast) return;
+    const reopened = await api.reopen(toast.fixtureId);
+    queryClient.setQueryData(['fixture', reopened.id], reopened);
+    queryClient.invalidateQueries({ queryKey: ['fixtures'] });
+    queryClient.invalidateQueries({ queryKey: ['bets'] });
+    queryClient.invalidateQueries({ queryKey: ['pnl'] });
+    setToast(null);
+    select(reopened.id);
   };
 
   return (
@@ -64,9 +77,14 @@ export default function ResolvePage() {
 
       <Snackbar
         open={!!toast}
-        autoHideDuration={4000}
-        onClose={() => setToast(null)}
-        message={toast}
+        autoHideDuration={6000}
+        onClose={(_, reason) => reason !== 'clickaway' && setToast(null)}
+        message={toast?.message}
+        action={
+          <Button color="inherit" size="small" onClick={undo}>
+            Undo
+          </Button>
+        }
         anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
       />
     </Box>
