@@ -36,7 +36,7 @@ export default function ResolvePage() {
     if (next) select(next.id);
   };
 
-  // undo = reopen the fixture and go back to it, the form keeps the result that was entered
+  // undo = reopen the fixture and jump back to it so the result can be fixed
   const undo = async () => {
     if (!toast) return;
     const reopened = await api.reopen(toast.fixtureId);
